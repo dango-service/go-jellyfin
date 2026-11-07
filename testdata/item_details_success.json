@@ -1,0 +1,20 @@
+{
+  "Id": "ep-frieren-1",
+  "Name": "The Journey's End",
+  "Type": "Episode",
+  "IndexNumber": 1,
+  "ParentIndexNumber": 1,
+  "SeriesName": "Sousou no Frieren",
+  "SeriesId": "series-frieren-id",
+  "RunTimeTicks": 14750000000,
+  "ProviderIds": {
+    "Tvdb": "991234",
+    "AniList": "154587"
+  },
+  "UserData": {
+    "Played": true,
+    "PlayCount": 1,
+    "PlaybackPositionTicks": 14750000000,
+    "LastPlayedDate": "2026-11-07T10:00:00Z"
+  }
+}

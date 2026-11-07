@@ -1,0 +1,9 @@
+[
+  {
+    "Id": "user-uuid-1",
+    "Name": "hicham",
+    "ServerId": "server-1234",
+    "HasPassword": true,
+    "LastLoginDate": "2026-11-07T12:00:00Z"
+  }
+]

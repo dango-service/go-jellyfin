@@ -1,0 +1,16 @@
+{
+  "Items": [
+    {
+      "Id": "view-anime-id",
+      "Name": "Anime",
+      "Type": "CollectionFolder"
+    },
+    {
+      "Id": "view-movies-id",
+      "Name": "Movies",
+      "Type": "CollectionFolder"
+    }
+  ],
+  "TotalRecordCount": 2,
+  "StartIndex": 0
+}

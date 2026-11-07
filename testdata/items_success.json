@@ -1,0 +1,28 @@
+{
+  "Items": [
+    {
+      "Id": "series-frieren-id",
+      "Name": "Sousou no Frieren",
+      "OriginalTitle": "葬送のフリーレン",
+      "Type": "Series",
+      "ProductionYear": 2023,
+      "ProviderIds": {
+        "Tvdb": "404080",
+        "AniList": "154587",
+        "Mal": "52991",
+        "AniDB": "17617",
+        "Tmdb": "209867",
+        "Imdb": "tt22064048"
+      },
+      "Genres": ["Animation", "Adventure", "Fantasy"],
+      "Tags": ["Anime", "Masterpiece"],
+      "UserData": {
+        "Played": false,
+        "PlayCount": 0,
+        "IsFavorite": true
+      }
+    }
+  ],
+  "TotalRecordCount": 1,
+  "StartIndex": 0
+}

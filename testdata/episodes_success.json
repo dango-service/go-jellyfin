@@ -1,0 +1,30 @@
+{
+  "Items": [
+    {
+      "Id": "ep-frieren-1",
+      "Name": "The Journey's End",
+      "Type": "Episode",
+      "IndexNumber": 1,
+      "ParentIndexNumber": 1,
+      "SeriesName": "Sousou no Frieren",
+      "UserData": {
+        "Played": true,
+        "PlayCount": 1
+      }
+    },
+    {
+      "Id": "ep-frieren-2",
+      "Name": "It Didn't Have to Be Magic...",
+      "Type": "Episode",
+      "IndexNumber": 2,
+      "ParentIndexNumber": 1,
+      "SeriesName": "Sousou no Frieren",
+      "UserData": {
+        "Played": false,
+        "PlayCount": 0
+      }
+    }
+  ],
+  "TotalRecordCount": 2,
+  "StartIndex": 0
+}
