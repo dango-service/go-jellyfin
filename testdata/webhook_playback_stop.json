@@ -1,0 +1,23 @@
+{
+  "ServerId": "14c56359fd884267bbee31af3dabcc8b",
+  "ServerName": "JellyfinServer",
+  "NotificationType": "PlaybackStop",
+  "UserId": "user-uuid-1",
+  "Username": "hicham",
+  "ItemId": "ep-frieren-1",
+  "ItemType": "Episode",
+  "Name": "The Journey's End",
+  "SeriesName": "Sousou no Frieren",
+  "SeasonNumber": 1,
+  "SeasonNumber00": "01",
+  "EpisodeNumber": 1,
+  "EpisodeNumber00": "01",
+  "RunTimeTicks": 14750000000,
+  "PlaybackPositionTicks": 14000000000,
+  "PlayedToCompletion": true,
+  "ProviderIds": {
+    "Tvdb": "991234",
+    "AniList": "154587",
+    "Mal": "52991"
+  }
+}
