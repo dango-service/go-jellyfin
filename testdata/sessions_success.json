@@ -1,0 +1,28 @@
+[
+  {
+    "Id": "session-1",
+    "UserId": "user-1",
+    "UserName": "hicham",
+    "Client": "Jellyfin Web",
+    "DeviceName": "Living Room TV",
+    "DeviceId": "device-tv-1",
+    "NowPlayingItem": {
+      "Id": "ep-frieren-1",
+      "Name": "The Journey's End",
+      "Type": "Episode",
+      "SeriesName": "Sousou no Frieren",
+      "IndexNumber": 1,
+      "ParentIndexNumber": 1,
+      "RunTimeTicks": 14750000000,
+      "ProviderIds": {
+        "Tvdb": "991234",
+        "AniList": "154587"
+      }
+    },
+    "PlayState": {
+      "PositionTicks": 3000000000,
+      "IsPaused": false,
+      "PlayMethod": "DirectPlay"
+    }
+  }
+]
