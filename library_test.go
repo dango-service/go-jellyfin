@@ -56,3 +56,22 @@ func TestGetPlayedItemsUsesSelectedProfileAndPaging(t *testing.T) {
 		t.Fatalf("unexpected played page: %+v", page)
 	}
 }
+
+func TestGetAncestorsUsesItemAndProfile(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/Items/episode-1/Ancestors" || r.URL.Query().Get("userId") != "profile-1" {
+			t.Errorf("unexpected ancestors request %s", r.URL.String())
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"Id":"series-1","Type":"Series"},{"Id":"library-1","Type":"CollectionFolder","Name":"Anime"}]`))
+	}))
+	defer server.Close()
+	client := NewClient(server.URL, "test-token")
+	ancestors, _, err := client.Library.GetAncestors(context.Background(), "episode-1", "profile-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ancestors) != 2 || ancestors[1].ID != "library-1" {
+		t.Fatalf("unexpected ancestors: %+v", ancestors)
+	}
+}
