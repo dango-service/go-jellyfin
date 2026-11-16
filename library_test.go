@@ -7,6 +7,26 @@ import (
 	"testing"
 )
 
+func TestGetViewsPreservesCollectionType(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/Users/profile-1/Views" {
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"Items":[{"Id":"library-1","Name":"Series","Type":"CollectionFolder","CollectionType":"tvshows"}]}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL, "test-token")
+	views, _, err := client.Library.GetViews(context.Background(), "profile-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(views) != 1 || views[0].Type != "CollectionFolder" || views[0].CollectionType != "tvshows" {
+		t.Fatalf("unexpected views: %+v", views)
+	}
+}
+
 func TestGetPlayedItemsUsesSelectedProfileAndPaging(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/Users/profile-1/Items" {
@@ -29,7 +49,9 @@ func TestGetPlayedItemsUsesSelectedProfileAndPaging(t *testing.T) {
 
 	client := NewClient(server.URL, "test-token")
 	page, _, err := client.Library.GetPlayedItems(context.Background(), "profile-1", WithStartIndex(100), WithLimit(50))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(page.Items) != 1 || page.Items[0].UserData == nil || !page.Items[0].UserData.Played {
 		t.Fatalf("unexpected played page: %+v", page)
 	}

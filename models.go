@@ -73,7 +73,8 @@ type BaseItemDto struct {
 	OriginalTitle     string           `json:"OriginalTitle,omitempty"`
 	DateCreated       string           `json:"DateCreated,omitempty"`
 	ServerID          string           `json:"ServerId,omitempty"`
-	Type              string           `json:"Type"` // "Series", "Season", "Episode", "Movie", "CollectionFolder"
+	Type              string           `json:"Type"`                     // "Series", "Season", "Episode", "Movie", "CollectionFolder"
+	CollectionType    string           `json:"CollectionType,omitempty"` // "tvshows", "movies", etc. for library views
 	Overview          string           `json:"Overview,omitempty"`
 	ProductionYear    int              `json:"ProductionYear,omitempty"`
 	IndexNumber       int              `json:"IndexNumber,omitempty"`       // Episode number
