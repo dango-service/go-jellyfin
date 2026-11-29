@@ -13,12 +13,13 @@ Designed with **zero external dependencies** (Go standard library only), direct 
 
 - **Zero External Dependencies**: Built entirely upon the Go standard library (`net/http`, `encoding/json`, `context`, `time`, `net/url`).
 - **Dual Architecture**:
-  - **Jellyfin Webhooks**: Real-time webhook event parser for `jellyfin-plugin-webhook` (`PlaybackStart`, `PlaybackProgress`, `PlaybackStop`).
+  - **Jellyfin Webhooks**: Real-time webhook event parser for `jellyfin-plugin-webhook` (`PlaybackStart`, `PlaybackProgress`, `PlaybackStop`, `UserDataSaved`).
   - **Official REST API**: Direct interaction with the Jellyfin OpenAPI endpoints for user accounts, library views, item metadata, and active streaming sessions.
 - **Native Anime Provider IDs**: First-class helpers to resolve external IDs directly from media items: `item.ProviderIds.AniList()`, `item.ProviderIds.MAL()`, `item.ProviderIds.AniDB()`, `item.ProviderIds.TVDB()`, `item.ProviderIds.TMDB()`, and `item.ProviderIds.IMDb()`.
 - **Streaming JSON**: Direct streaming decoding with `json.NewDecoder` bounded by `io.LimitReader` (10 MiB ceiling) to prevent unbounded memory growth and memory exhaustion attacks.
 - **Bidirectional Watched State**: Inspect watch progress via `UserData` (`Played`, `PlayCount`, `LastPlayedDate`) and mutate watched state directly on the server (`MarkPlayed`, `MarkUnplayed`).
 - **Active Sessions**: Monitor live streaming playback across all users in real time (`/Sessions`).
+- **Played Items**: Query watched episodes and movies for a selected profile in pages, ordered by most recent playback (`GetPlayedItems`).
 - **100% Deterministic Testing**: Complete test suite using `net/http/httptest` with zero real-network requests.
 
 ---
@@ -96,6 +97,13 @@ for _, ep := range episodes {
         ep.IsPlayed(), ep.DurationSeconds(),
     )
 }
+```
+
+For recent watch history, page through watched items without mixing user profiles:
+
+```go
+page, _, err := client.Library.GetPlayedItems(ctx, userID,
+    jellyfin.WithStartIndex(0), jellyfin.WithLimit(100))
 ```
 
 ### 4. Mutating Watched State (Bidirectional Sync)
