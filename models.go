@@ -1,6 +1,8 @@
 package jellyfin
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
 )
 
@@ -53,37 +55,42 @@ func (p ProviderIds) IMDb() string {
 
 // UserItemDataDto represents user-specific playback and rating state for an item.
 type UserItemDataDto struct {
-	Rating                 float64 `json:"Rating,omitempty"`
-	PlayedPercentage       float64 `json:"PlayedPercentage,omitempty"`
-	PlaybackPositionTicks  int64   `json:"PlaybackPositionTicks,omitempty"`
-	PlayCount              int     `json:"PlayCount"`
-	IsFavorite             bool    `json:"IsFavorite"`
-	LastPlayedDate         string  `json:"LastPlayedDate,omitempty"`
-	Played                 bool    `json:"Played"`
-	Key                    string  `json:"Key,omitempty"`
-	ItemId                 string  `json:"ItemId,omitempty"`
+	Rating                float64 `json:"Rating,omitempty"`
+	PlayedPercentage      float64 `json:"PlayedPercentage,omitempty"`
+	PlaybackPositionTicks int64   `json:"PlaybackPositionTicks,omitempty"`
+	PlayCount             int     `json:"PlayCount"`
+	IsFavorite            bool    `json:"IsFavorite"`
+	LastPlayedDate        string  `json:"LastPlayedDate,omitempty"`
+	Played                bool    `json:"Played"`
+	Key                   string  `json:"Key,omitempty"`
+	ItemId                string  `json:"ItemId,omitempty"`
 }
 
 // BaseItemDto represents a media item or container in Jellyfin.
 type BaseItemDto struct {
-	ID                     string           `json:"Id"`
-	Name                   string           `json:"Name"`
-	OriginalTitle          string           `json:"OriginalTitle,omitempty"`
-	ServerID               string           `json:"ServerId,omitempty"`
-	Type                   string           `json:"Type"` // "Series", "Season", "Episode", "Movie", "CollectionFolder"
-	Overview               string           `json:"Overview,omitempty"`
-	ProductionYear         int              `json:"ProductionYear,omitempty"`
-	IndexNumber            int              `json:"IndexNumber,omitempty"`       // Episode number
-	ParentIndexNumber      int              `json:"ParentIndexNumber,omitempty"` // Season number
-	SeriesName             string           `json:"SeriesName,omitempty"`
-	SeriesID               string           `json:"SeriesId,omitempty"`
-	SeasonName             string           `json:"SeasonName,omitempty"`
-	SeasonID               string           `json:"SeasonId,omitempty"`
-	RunTimeTicks           int64            `json:"RunTimeTicks,omitempty"`
-	ProviderIds            ProviderIds      `json:"ProviderIds,omitempty"`
-	Genres                 []string         `json:"Genres,omitempty"`
-	Tags                   []string         `json:"Tags,omitempty"`
-	UserData               *UserItemDataDto `json:"UserData,omitempty"`
+	ID                string           `json:"Id"`
+	ParentID          string           `json:"ParentId,omitempty"`
+	Path              string           `json:"Path,omitempty"`
+	Name              string           `json:"Name"`
+	OriginalTitle     string           `json:"OriginalTitle,omitempty"`
+	DateCreated       string           `json:"DateCreated,omitempty"`
+	PremiereDate      string           `json:"PremiereDate,omitempty"`
+	ServerID          string           `json:"ServerId,omitempty"`
+	Type              string           `json:"Type"`                     // "Series", "Season", "Episode", "Movie", "CollectionFolder"
+	CollectionType    string           `json:"CollectionType,omitempty"` // "tvshows", "movies", etc. for library views
+	Overview          string           `json:"Overview,omitempty"`
+	ProductionYear    int              `json:"ProductionYear,omitempty"`
+	IndexNumber       int              `json:"IndexNumber,omitempty"`       // Episode number
+	ParentIndexNumber int              `json:"ParentIndexNumber,omitempty"` // Season number
+	SeriesName        string           `json:"SeriesName,omitempty"`
+	SeriesID          string           `json:"SeriesId,omitempty"`
+	SeasonName        string           `json:"SeasonName,omitempty"`
+	SeasonID          string           `json:"SeasonId,omitempty"`
+	RunTimeTicks      int64            `json:"RunTimeTicks,omitempty"`
+	ProviderIds       ProviderIds      `json:"ProviderIds,omitempty"`
+	Genres            []string         `json:"Genres,omitempty"`
+	Tags              []string         `json:"Tags,omitempty"`
+	UserData          *UserItemDataDto `json:"UserData,omitempty"`
 }
 
 // DurationSeconds calculates runtime duration in seconds (10,000,000 ticks = 1 second).
@@ -104,4 +111,21 @@ type QueryResult struct {
 	Items            []BaseItemDto `json:"Items"`
 	TotalRecordCount int           `json:"TotalRecordCount"`
 	StartIndex       int           `json:"StartIndex"`
+}
+
+// UnmarshalJSON distinguishes a valid empty page from a missing/null envelope.
+func (q *QueryResult) UnmarshalJSON(data []byte) error {
+	var wire struct {
+		Items            *[]BaseItemDto `json:"Items"`
+		TotalRecordCount int            `json:"TotalRecordCount"`
+		StartIndex       int            `json:"StartIndex"`
+	}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return fmt.Errorf("jellyfin: decode item page: %w", err)
+	}
+	if wire.Items == nil {
+		return fmt.Errorf("jellyfin: missing Items array in response")
+	}
+	q.Items, q.TotalRecordCount, q.StartIndex = *wire.Items, wire.TotalRecordCount, wire.StartIndex
+	return nil
 }
