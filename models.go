@@ -113,19 +113,17 @@ type QueryResult struct {
 	StartIndex       int           `json:"StartIndex"`
 }
 
-// UnmarshalJSON distinguishes a valid empty page from a missing/null envelope.
+// UnmarshalJSON requires a result object, while preserving optional/nullable
+// Items from Jellyfin's QueryResult contract (e.g. an unaired series).
 func (q *QueryResult) UnmarshalJSON(data []byte) error {
-	var wire struct {
-		Items            *[]BaseItemDto `json:"Items"`
-		TotalRecordCount int            `json:"TotalRecordCount"`
-		StartIndex       int            `json:"StartIndex"`
-	}
+	type resultAlias QueryResult
+	var wire *resultAlias
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return fmt.Errorf("jellyfin: decode item page: %w", err)
 	}
-	if wire.Items == nil {
-		return fmt.Errorf("jellyfin: missing Items array in response")
+	if wire == nil {
+		return fmt.Errorf("jellyfin: missing query result object in response")
 	}
-	q.Items, q.TotalRecordCount, q.StartIndex = *wire.Items, wire.TotalRecordCount, wire.StartIndex
+	*q = QueryResult(*wire)
 	return nil
 }

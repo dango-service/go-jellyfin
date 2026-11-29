@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-func TestLibraryResponseRequiresItems(t *testing.T) {
-	for _, body := range []string{"", "  ", "null", "{}", `{"Items":null}`, `{"Items":`} {
+func TestLibraryResponseRequiresResultObject(t *testing.T) {
+	for _, body := range []string{"", "  ", "null", `{"Items":{}}`, `{"Items":`} {
 		t.Run(body, func(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, body) }))
 			defer srv.Close()
@@ -33,5 +33,18 @@ func TestLibraryResponseRequiresItems(t *testing.T) {
 	}
 	if _, err := c.doRequest(context.Background(), http.MethodDelete, "/fixture", nil, "", nil); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestLibraryResponseAllowsNullableOrOmittedItems(t *testing.T) {
+	for _, body := range []string{`{"Items":null,"TotalRecordCount":0}`, `{"TotalRecordCount":0}`, `{}`} {
+		t.Run(body, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, body) }))
+			defer srv.Close()
+			c := NewClient(srv.URL, "fixture", WithHTTPClient(srv.Client()))
+			if row, _, err := c.Library.GetItems(context.Background(), "user"); err != nil || len(row.Items) != 0 {
+				t.Fatalf("valid nullable page rejected: %+v %v", row, err)
+			}
+		})
 	}
 }
